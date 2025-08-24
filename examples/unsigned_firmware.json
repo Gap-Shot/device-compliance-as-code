@@ -1,0 +1,9 @@
+{
+  "artifact_type": "firmware_image",
+  "manifest": {
+    "provisioning": true,
+    "signed": false,
+    "telemetry": {"boot": true, "version": true},
+    "config": {"jtag_enabled": false, "debug_mode": false}
+  }
+}

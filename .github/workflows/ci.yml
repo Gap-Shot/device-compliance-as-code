@@ -1,0 +1,39 @@
+name: CI - OPA policy test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  opa-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up OPA
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          wget -q https://openpolicyagent.org/downloads/latest/opa_linux_amd64
+          chmod +x opa_linux_amd64
+          sudo mv opa_linux_amd64 /usr/local/bin/opa
+          opa --version
+      - name: Run OPA unit tests
+        run: |
+          # test policy unit tests
+          opa test --format pretty .
+      - name: Run policy checks on example artifacts
+        run: |
+          # evaluate deny rules against example artifacts and write JSON results
+          opa eval -i examples/artifact_manifest_good.json --format pretty "data.device.identity.deny, data.device.secureboot.deny, data.device.telemetry.deny, data.device.config.deny" || true
+          opa eval -i examples/artifact_manifest_missing_cert.json --format json "data.device.identity.deny" > policy_results_missing_cert.json || true
+          opa eval -i examples/unsigned_firmware.json --format json "data.device.secureboot.deny" > policy_results_unsigned.json || true
+          opa eval -i examples/sbom_example.json --format json "data.ci.sbom.deny" > policy_results_sbom.json || true
+      - name: Upload policy evaluation results
+        uses: actions/upload-artifact@v4
+        with:
+          name: opa-policy-results
+          path: |
+            policy_results_missing_cert.json
+            policy_results_unsigned.json
+            policy_results_sbom.json

@@ -1,0 +1,8 @@
+{
+  "sbom": {
+    "packages": [
+      {"name":"libssl","cve":"CVE-2024-XXXX","cvss_score":7.5,"exception":false},
+      {"name":"libdanger","cve":"CVE-2024-Y","cvss_score":9.2,"exception":false}
+    ]
+  }
+}
